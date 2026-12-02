@@ -1,50 +1,30 @@
-# LAB CRUD — Frontend
+# TUKI BIKES — Frontend
 
-React + Vite para consumir el backend del laboratorio.
+React + Vite + Tailwind para Bike Store · TUKI BIKES.
 
 ## Requisitos
 
 - Node.js 20+
-- Backend ejecutándose en `http://localhost:3000`
-- Base de datos `lab_crud`
+- Backend ejecutándose en `http://localhost:3000` (ver `backend/README.md`)
 
-## Instalar
+## Instalar y ejecutar
 
 ```bash
 npm install
-```
-
-## Ejecutar
-
-```bash
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
-
-## Usuarios de prueba
-
-Admin:
-- `admin@labcrud.local`
-- `Password123!`
-
-Cliente:
-- `cliente@labcrud.local`
-- `Password123!`
+Frontend: `http://localhost:5173` (las llamadas `/api` se envían al backend por el proxy de Vite).
 
 ## Responsabilidades
 
-- `assets`: estilos y recursos.
-- `components`: componentes reutilizables.
-- `config`: configuración del frontend.
-- `context`: estado global de autenticación.
-- `hooks`: hooks propios.
-- `pages`: pantallas.
-- `services`: comunicación con la API.
-- `utils`: almacenamiento de sesión.
+- `assets`: estilos (`index.css`).
+- `components`: componentes reutilizables (Navbar, LogoMark, ErrorBoundary, GoogleAuthButton).
+- `config`: configuración de Firebase.
+- `context`: reservado para el estado global (hoy el estado vive en `App.tsx`).
+- `hooks`: hooks propios (`useScrollReveal`).
+- `pages`: pantallas (catálogo, carrito, checkout, cuenta, login, `admin/`).
+- `services`: reservado para la comunicación con la API (hoy los `fetch` están en `App.tsx`).
+- `utils`: validaciones, moneda, promociones, carrito de invitado, búsqueda.
 
-## Flujo
-
-Login → AuthContext → JWT en localStorage → `api.js` agrega Bearer token → backend verifica JWT → autorización por rol.
-
-El botón Eliminar solo aparece para `admin`, pero el backend también verifica el rol. Ocultar un botón en React no constituye seguridad.
+`data.ts`, `types.ts`, `App.tsx` y `main.tsx` quedan en la raíz de `src`.
