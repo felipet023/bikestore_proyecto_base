@@ -33,6 +33,11 @@ const VERIFY_TTL_MS = 30 * 60 * 1000;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_RESET_REQUESTS_PER_WINDOW = 3;
 
+const SEED_ADMIN_EMAIL = (process.env.SEED_ADMIN_EMAIL || 'admin.demo@tukibikes.com')
+  .trim()
+  .toLowerCase();
+const SEED_ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'AdminDemo2026!';
+
 function sendJson(res: Response, status: number, body: unknown) {
   const payload = JSON.stringify(body);
   void vaciarColaBaseDatos().then(() => {
@@ -95,7 +100,7 @@ function seedAccounts() {
   for (const u of initialUsers) {
     const email = u.email.trim().toLowerCase();
     if (accountsByEmail.has(email)) continue;
-    const rawPass = email === 'admints@tukibikes.com' ? 'Tuk1B1k3S4DM1n!' : 'BikeStore2026!';
+    const rawPass = email === SEED_ADMIN_EMAIL ? SEED_ADMIN_PASSWORD : 'BikeStore2026!';
     const { hash, salt } = hashPassword(rawPass);
     accountsByEmail.set(email, {
       user: { ...u, email },
@@ -104,14 +109,14 @@ function seedAccounts() {
     });
   }
 
-  if (!accountsByEmail.has('admints@tukibikes.com')) {
-    const adminPass = hashPassword('Tuk1B1k3S4DM1n!');
-    accountsByEmail.set('admints@tukibikes.com', {
+  if (!accountsByEmail.has(SEED_ADMIN_EMAIL)) {
+    const adminPass = hashPassword(SEED_ADMIN_PASSWORD);
+    accountsByEmail.set(SEED_ADMIN_EMAIL, {
       user: {
-        id: 'usr_admin_tuki',
-        name: 'Administrador TUKI',
+        id: 'usr_admin_demo',
+        name: 'Administrador Demo',
         document: '1000000001',
-        email: 'admints@tukibikes.com',
+        email: SEED_ADMIN_EMAIL,
         role: 'admin',
         active: true,
         accountStatus: 'active',
@@ -340,8 +345,8 @@ function getAllUsersList(): User[] {
     };
   });
   return list.sort((a, b) => {
-    const aIsAdmin = a.email.toLowerCase() === 'admints@tukibikes.com' ? 1 : 0;
-    const bIsAdmin = b.email.toLowerCase() === 'admints@tukibikes.com' ? 1 : 0;
+    const aIsAdmin = a.email.toLowerCase() === SEED_ADMIN_EMAIL ? 1 : 0;
+    const bIsAdmin = b.email.toLowerCase() === SEED_ADMIN_EMAIL ? 1 : 0;
     if (aIsAdmin !== bIsAdmin) return bIsAdmin - aIsAdmin;
     return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
   });
@@ -827,8 +832,8 @@ async function startServer() {
 
     if (
       acc.user.id === 'u1' ||
-      acc.user.id === 'usr_admin_tuki' ||
-      acc.user.email.toLowerCase() === 'admints@tukibikes.com'
+      acc.user.id === 'usr_admin_demo' ||
+      acc.user.email.toLowerCase() === SEED_ADMIN_EMAIL
     ) {
       return sendJson(res, 400, { error: 'No se puede modificar el administrador principal' });
     }
