@@ -21,9 +21,9 @@ export interface EstadoAplicacion {
   resenas: ProductReview[];
   mensajes: ContactMessage[];
   carritos: Array<[string, CartItem[]]>;
-  sesiones: Array<[string, { email: string; expiresAt: number }]>,
-  verificaciones: Array<[string, { codeHash: string; expiresAt: number }]>,
-  restablecimientos: Array<[string, { codeHash: string; expiresAt: number }]>
+  sesiones: Array<[string, { email: string; expiresAt: number }]>;
+  verificaciones: Array<[string, { codeHash: string; expiresAt: number }]>;
+  restablecimientos: Array<[string, { codeHash: string; expiresAt: number }]>;
 }
 
 const puerto = Number(process.env.DB_PORT || 3306);
@@ -429,11 +429,14 @@ export async function guardarEstado(estado: EstadoAplicacion): Promise<void> {
     }
 
     await conn.query(`DELETE FROM token WHERE tipo IN ('sesion','verificacion','restablecimiento')`);
+    const [filasUsuariosDb] = await conn.query<any[]>(`SELECT id_usuario FROM usuario`);
+    const idsUsuarioValidos = new Set<string>(filasUsuariosDb.map((f) => String(f.id_usuario)));
     const idUsuarioPorCorreo = new Map(estado.cuentas.map((cuenta) => [cuenta.user.email.toLowerCase(), cuenta.user.id]));
+
     for (const [hash, sesion] of estado.sesiones) {
       if (sesion.expiresAt <= Date.now()) continue;
       const idUsuario = idUsuarioPorCorreo.get(sesion.email.toLowerCase());
-      if (!idUsuario) continue;
+      if (!idUsuario || !idsUsuarioValidos.has(idUsuario)) continue;
       await conn.execute(
         `INSERT INTO token (id_token,id_usuario,tipo,token_hash,fecha_creacion,fecha_expiracion,fecha_uso)
          VALUES (?,?,?,?,NOW(),?,NULL)`,
@@ -447,7 +450,7 @@ export async function guardarEstado(estado: EstadoAplicacion): Promise<void> {
       for (const [correo, registro] of registros) {
         if (registro.expiresAt <= Date.now()) continue;
         const idUsuario = idUsuarioPorCorreo.get(correo.toLowerCase());
-        if (!idUsuario) continue;
+        if (!idUsuario || !idsUsuarioValidos.has(idUsuario)) continue;
         const prefijo = tipo === 'verificacion' ? 'ver_' : 'res_';
         await conn.execute(
           `INSERT INTO token (id_token,id_usuario,tipo,token_hash,fecha_creacion,fecha_expiracion,fecha_uso)
