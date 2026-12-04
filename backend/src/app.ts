@@ -12,7 +12,7 @@ interface Env { DB: DB; ASSETS: Assets; TUKI_DEPLOYMENT_STAGE?: string; GEMINI_D
 interface D1Result<T = Record<string, unknown>> { results: T[]; success?: boolean; meta?: Record<string, unknown>; }
 interface ProductRow { id:string; name:string; brand:string; category:string; price:number; original_price:number|null; description:string; specs_json:string; image_url:string; additional_images_json:string; stock:number; active:number; sold:number; rating:number; reviews_count:number; updated_at:string; }
 interface UserRow { id:string; name:string; email:string; role:string; active:number|boolean; created_at?:string; createdAt?:string; orders?:number; totalSpent?:number; }
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 5 * 1024 * 1024;
 const jsonHeaders = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const now = () => new Date().toISOString();
 const id = (prefix:string) => `${prefix}_${crypto.randomUUID().replaceAll('-', '')}`;
