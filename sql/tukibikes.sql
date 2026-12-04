@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS tuki_bikes
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE tuki_bikes;
+USE tukki_bikkes;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 1;
 
